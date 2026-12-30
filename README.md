@@ -4,7 +4,7 @@ A browser editor and MIDI Thru bridge for the 16-slider Kenton Control Freak Stu
 
 ## Getting started
 
-1. Choose **Code > Download ZIP** on GitHub, extract the entire folder and open **index.html** in desktop Edge or Chrome. No installation is required.
+1. Choose **Code > Download ZIP** on GitHub, extract the entire folder and open **KentonControlFreakEditor.html** in desktop Edge or Chrome. No installation is required.
 2. Connect Kenton OUT to your interface input and Kenton IN to its output. The physical THRU socket can stay disconnected.
 3. Allow MIDI access including SysEx when the page opens. Use **Connect MIDI** to retry. Select **Studio (16 sliders)** and check **From Kenton** and **To Kenton**.
 4. Choose a program slot, click **Read Kenton** and **Save .syx** to back it up.
@@ -44,7 +44,7 @@ The 8-slider compatibility format is separate from Studio format. Paired read is
 
 | Path | Contents |
 | --- | --- |
-| [index.html](index.html) | Open this file to launch the editor |
+| [KentonControlFreakEditor.html](KentonControlFreakEditor.html) | Open this file to launch the editor |
 | [assets/profiles](assets/profiles) | MIDI and SysEx programs grouped by manufacturer |
 | [docs](docs) | Control reference |
 | [scripts](scripts) | Local profile library builder |
