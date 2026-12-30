@@ -73,12 +73,13 @@ details{padding:18px;line-height:1.6}summary{cursor:pointer}
   --lcd:#281811;--pixels:#ffb061;--rail:#88817c;--warning:#ff9b94;
   --band:linear-gradient(90deg,#e24a34 25%,#f18a32 25% 50%,#f2bd4b 50% 75%,#ede4cb 75%);
 }
+/* DW-8000: charcoal front panel, blue legends and smoked LED windows. */
 :root[data-theme=korg]{
-  --case:#10141e;--panel:#222937;--ink:#f0f1f8;--dim:#c1cbdf;--edge:#49536a;
-  --key:#374258;--key-shadow:#0b0f18;--field:#161c29;--strip:#1b2230;
-  --mint:#8be5df;--accent:#ff8998;--on-accent:#2e101b;--active:#432936;
-  --lcd:#210f15;--pixels:#ff8077;--rail:#687b98;--warning:#ffabab;
-  --band:linear-gradient(90deg,#62cfc9 0 70%,#9288cc 70% 85%,#e65c79 85%);
+  --case:#141415;--panel:#303032;--ink:#f4f2ea;--dim:#c8c8c7;--edge:#565658;
+  --key:#242426;--key-shadow:#09090a;--field:#171719;--strip:#262628;
+  --mint:#87bfff;--accent:#2463ab;--on-accent:#fff;--active:#192534;
+  --lcd:#0a0b0a;--pixels:#b8e473;--rail:#929394;--warning:#ff8388;
+  --band:linear-gradient(90deg,#316dbb,#5085c6 26%,#414144 26%);
 }
 :root[data-theme=yamaha]{
   --case:#201e21;--panel:#343036;--ink:#fcf6ec;--dim:#d9d1ca;--edge:#675e65;
@@ -121,4 +122,18 @@ details{padding:18px;line-height:1.6}summary{cursor:pointer}
 @media(min-width:1001px) and (max-width:1180px){
   .ports select{padding-inline:5px;font-size:13px}
   .strip span{height:48px}
+}
+:root[data-theme=korg]:not([data-theme=dark]){
+  .brand{font-style:italic;color:#72aaf1;letter-spacing:-.6px}
+  .brand b,.brand small{color:var(--ink);font-style:normal}
+  #title,#slot,#selected{color:#ff6170;font-family:Consolas,monospace;text-shadow:0 0 6px #f516344d}
+  #slot{background:#0b0b0c;font-weight:700}
+  #log,.strip em{color:var(--pixels)}
+  #log{text-shadow:0 0 5px #ace25a40}
+  #bridge[aria-pressed=true]{background:#202022;color:var(--ink);border-color:#626265}
+  #bridge[aria-pressed=true]::first-letter{color:#ff5260}
+  .strip.active{border-color:#699ee4;box-shadow:inset 0 3px #558bd0}
+  .strip.active:not(.pad) i:after{background:linear-gradient(#484849,#121214 43%,#fffdf3 43% 57%,#09090a 57%,#303031);box-shadow:0 3px 5px #000a}
+  .pad i{border-radius:2px;background:linear-gradient(#333335,#181819);box-shadow:0 3px #09090a,inset 0 1px #ffffff26}
+  .pad.active i:after{background:#ff485b;box-shadow:0 0 6px #fc233988}
 }
