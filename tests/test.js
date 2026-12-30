@@ -1,6 +1,7 @@
+const path=require('node:path')
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
-const S=require('./studio')
+const S=require('../src/studio')
 const dw=S.dw8000()
 const params=[15,16,19,20,21,22,23,24,25,27,28,31,32,41,43,46]
 params.forEach((parameter,i)=>{
@@ -8,7 +9,7 @@ params.forEach((parameter,i)=>{
   assert.deepEqual(S.dwMapping(S.record(dw,i+17)),{channel:2,parameter:8,value:i})
 })
 for(const ext of ['syx','mid'])
-  assert.deepEqual(S.open(fs.readFileSync('DW8000-Play.'+ext)),{slot:1,data:dw})
+  assert.deepEqual(S.open(fs.readFileSync(path.join(__dirname,'../assets/profiles/Korg/DW8000-Play.'+ext))),{slot:1,data:dw})
 console.log('DW-8000 sliders, waveform buttons and both exports passed.')
 const akai=S.s1k()
 assert.equal(S.name(akai),'S1K Enhanced')
@@ -31,7 +32,7 @@ controllers.forEach((cc,i)=>{
 })
 for(let i=17;i<=48;i++) assert.equal(S.record(akai,i)[19],255)
 for(const ext of ['syx','mid']){
-  assert.deepEqual(S.open(fs.readFileSync('S1K-Enhanced.'+ext)),{slot:0,data:akai})
+  assert.deepEqual(S.open(fs.readFileSync(path.join(__dirname,'../assets/profiles/Akai/S1K-Enhanced.'+ext))),{slot:0,data:akai})
 }
 assert.equal(Buffer.from(S.request(33)).toString('hex'),'f000201309107021f7')
 const data=S.create()

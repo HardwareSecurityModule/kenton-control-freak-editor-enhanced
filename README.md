@@ -21,35 +21,36 @@ Select **Thru destination** to route to another instrument. **As received** pres
 
 Select a manufacturer and profile, then **Load profile**. The interface can follow the profile or use a fixed colour scheme. Both profiles also ship as raw SysEx and Standard MIDI files.
 
-### Akai S1000 Enhanced (slot 0)
-
-Requires the Enhanced OS for the additional CC assignments. All sliders span 0–127.
-
-| Slider | Control | CC |
+| Profile | Slot | Files |
 | --- | --- | --- |
-| 1 | Cutoff | 74 |
-| 2 | ENV2 depth | 75 |
-| 3 | Keytrack | 76 |
-| 4–7 | Filter attack, decay, sustain, release | 107–110 |
-| 8–11 | Amp attack, decay, sustain, release | 102–105 |
-| 12 | Out 8 send | 91 |
-| 13 | Sample start | 20 |
-| 14 | Volume | 7 |
-| 15 | Mod wheel | 1 |
-| 16 | Glide time | 5 |
+| Akai S1000 Enhanced | 0 | [SysEx](assets/profiles/Akai/S1K-Enhanced.syx) / [MIDI](assets/profiles/Akai/S1K-Enhanced.mid) |
+| Korg DW-8000 Play (channel 2) | 1 | [SysEx](assets/profiles/Korg/DW8000-Play.syx) / [MIDI](assets/profiles/Korg/DW8000-Play.mid) |
 
-### Korg DW-8000 Play (slot 1)
-
-Filter, envelope and delay controls plus 16 waveform buttons. The SysEx messages target MIDI channel 2. Changing the Thru channel does not change that address.
+See the [control guide](docs/CONTROLS.md) for slider assignments and MIDI channels.
 
 ## Community profiles
 
 Download and extract the [Kenton community profiles](https://kentonuk.com/support/control-freak-profiles/) separately. Choose **Open folder** to search the extracted files or **Open file** for a single program. Single-control files and bulk dumps are unsupported.
 
-To keep the profiles in the manufacturer dropdown between sessions, use Node.js 22 or newer from the extracted editor directory and run `node build-library.js "path/to/extracted/profiles"`. Choose the folder containing the manufacturer folders. Open the generated **local.html** alongside **catalogue.local.js**. Both generated files are ignored by Git. Rebuild after updating the editor or changing your collection.
+To keep the profiles in the manufacturer dropdown between sessions, use Node.js 22 or newer from the extracted editor directory and run `node scripts/build-library.js "path/to/extracted/profiles"`. Choose the folder containing the manufacturer folders. Open the generated **local.html** alongside **catalogue.local.js**. Both generated files are ignored by Git. Rebuild after updating the editor or changing your collection.
 
 ## Development
 
-Run `node test.js` for profile exports, SysEx validation, channel routing and paired reads. Run `node test-browser.js` on Windows with Edge installed in its default location for simulated MIDI and UI tests. Neither test writes to hardware.
+Run `node tests/test.js` for profile exports, SysEx validation, channel routing and paired reads. Run `node tests/test-browser.js` on Windows with Edge installed in its default location for simulated MIDI and UI tests. Neither test writes to hardware.
 
 The 8-slider compatibility format is separate from Studio format. Paired read is a read-only recovery option for split replies. Use Studio for normal 16-slider transfers.
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| [index.html](index.html) | Open this file to launch the editor |
+| [assets/profiles](assets/profiles) | MIDI and SysEx programs grouped by manufacturer |
+| [docs](docs) | Control reference |
+| [scripts](scripts) | Local profile library builder |
+| [src](src) | Editor interface, styles and MIDI implementation |
+| [tests](tests) | Program fixtures, routing tests and browser checks |
+
+## Licence
+
+[Apache License 2.0](LICENSE)

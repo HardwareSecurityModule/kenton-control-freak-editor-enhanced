@@ -139,9 +139,9 @@ document.body.id='PASS'
 })()
 
 `
-const file=path.resolve('.test-'+process.pid+'.html')
-const html=fs.readFileSync('index.html','utf8')
-  .replace('<script src="app.js">','<script>'+mockMidi+'</script><script src="app.js">')
+const file=path.resolve(__dirname,'..','.test-'+process.pid+'.html')
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8')
+  .replace('<script src="src/app.js">','<script>'+mockMidi+'</script><script src="src/app.js">')
   .replace('</html>','<script>'+script+'</script></html>')
 fs.writeFileSync(file,html,{flag:'wx'})
 try {

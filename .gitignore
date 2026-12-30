@@ -1,6 +1,6 @@
 catalogue*.js
 local.html
-profiles/
+/profiles/
 Kenton-SysEx*/
 *.zip
 manuals/

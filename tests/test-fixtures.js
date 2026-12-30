@@ -1,4 +1,4 @@
-const S=require('./studio')
+const S=require('../src/studio')
 const reference=S.s1k()
 function half(bank){
   const data=S.create(8)
