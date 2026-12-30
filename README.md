@@ -2,9 +2,11 @@
 
 A browser editor and MIDI Thru bridge for the 16-slider Kenton Control Freak Studio Edition. Edit programs offline, exchange SysEx with the hardware and route the controller to a synth or sampler.
 
+**[Standalone editor](assets/standalone/KentonControlFreakEditor.html)** / [GitHub Releases](https://github.com/HardwareSecurityModule/kenton-control-freak-editor-enhanced/releases)
+
 ## Getting started
 
-1. Choose **Code > Download ZIP** on GitHub, extract the entire folder and open **KentonControlFreakEditor.html** in desktop Edge or Chrome. No installation is required.
+1. Open **Standalone editor** above, click **Download raw file** and open the saved HTML file in desktop Edge or Chrome. No installation, server or ZIP extraction is needed.
 2. Connect Kenton OUT to your interface input and Kenton IN to its output. The physical THRU socket can stay disconnected.
 3. Allow MIDI access including SysEx when the page opens. Use **Connect MIDI** to retry. Select **Studio (16 sliders)** and check **From Kenton** and **To Kenton**.
 4. Choose a program slot, click **Read Kenton** and **Save .syx** to back it up.
@@ -32,9 +34,13 @@ See the [control guide](docs/CONTROLS.md) for slider assignments and MIDI channe
 
 Download and extract the [Kenton community profiles](https://kentonuk.com/support/control-freak-profiles/) separately. Choose **Open folder** to search the extracted files or **Open file** for a single program. Single-control files and bulk dumps are unsupported.
 
-To keep the profiles in the manufacturer dropdown between sessions, use Node.js 22 or newer from the extracted editor directory and run `node scripts/build-library.js "path/to/extracted/profiles"`. Choose the folder containing the manufacturer folders. Open the generated **local.html** alongside **catalogue.local.js**. Both generated files are ignored by Git. Rebuild after updating the editor or changing your collection.
+For the optional library builder, choose **Code > Download ZIP** and extract the source folder. To keep the profiles in the manufacturer dropdown between sessions, use Node.js 22 or newer from the extracted editor directory and run `node scripts/build-library.js "path/to/extracted/profiles"`. Choose the folder containing the manufacturer folders. Open the generated **local.html** alongside **catalogue.local.js**. Both generated files are ignored by Git. Rebuild after updating the editor or changing your collection.
 
 ## Development
+
+The source launcher needs its adjacent src folder. Run `node scripts/build-standalone.js` to create the portable `dist/KentonControlFreakEditor.html`. Test the bundle with `node tests/test-browser.js --standalone` on Windows.
+
+Adding a new release notes file such as `docs/releases/v1.0.1.md` in a commit on main triggers publication of that version through GitHub Actions.
 
 Run `node tests/test.js` for profile exports, SysEx validation, channel routing and paired reads. Run `node tests/test-browser.js` on Windows with Edge installed in its default location for simulated MIDI and UI tests. Neither test writes to hardware.
 
@@ -44,10 +50,11 @@ The 8-slider compatibility format is separate from Studio format. Paired read is
 
 | Path | Contents |
 | --- | --- |
-| [KentonControlFreakEditor.html](KentonControlFreakEditor.html) | Open this file to launch the editor |
+| [KentonControlFreakEditor.html](KentonControlFreakEditor.html) | Source launcher (keep the src folder alongside it) |
+| [assets/standalone](assets/standalone) | Single-file editor download (v1.0.1) |
 | [assets/profiles](assets/profiles) | MIDI and SysEx programs grouped by manufacturer |
 | [docs](docs) | Control reference |
-| [scripts](scripts) | Local profile library builder |
+| [scripts](scripts) | Standalone editor and local library builders |
 | [src](src) | Editor interface, styles and MIDI implementation |
 | [tests](tests) | Program fixtures, routing tests and browser checks |
 

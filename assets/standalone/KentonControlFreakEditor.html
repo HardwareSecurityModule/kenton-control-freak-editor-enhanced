@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control Freak · Studio editor</title>
+<style data-source="src/studio.css">
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#79e6c7;--edge:#364149;--dim:#9cabb5}
+body{margin:0;background:#101418;color:#edf1f3;font:14px 'Segoe UI',sans-serif}
+header,main{width:min(1380px,95%);margin:auto}
+header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;padding:24px 0}
+.brand{font-size:24px;font-weight:650;letter-spacing:-.8px}
+.brand b{color:var(--mint);margin-right:10px}
+small{font:11px monospace;letter-spacing:2px;margin-left:10px;color:var(--dim)}
+section{border:1px solid var(--edge);border-radius:12px;background:#1a2026;padding:18px}
+input,select,button{font:inherit;background:#10161b;color:#eef3f6;border:1px solid #404c56;border-radius:6px;padding:9px 12px;min-width:0;max-width:100%}
+button{background:#29323b;font-weight:600;cursor:pointer}
+button:hover{border-color:var(--mint)}
+button:disabled{opacity:.46;cursor:default}
+button.primary,[aria-pressed=true]{background:var(--mint);color:#0b2d23;border-color:var(--mint)}
+label{display:grid;gap:6px;font-size:12px;color:#b5c3cc}
+label input,label select{font-size:14px;color:white}
+.ports label,#list,#rawWrap{flex:1;min-width:145px}
+.ports,.row:has(label){align-items:end}
+.space{flex:1}
+.toolbar{margin-top:18px}
+.catalogue{margin-top:14px;padding:12px 18px}
+.catalogue strong{margin-right:10px}
+.catalogue small{letter-spacing:0;margin-left:4px}
+.catalogue label{flex:1;min-width:min(180px,100%)}
+.catalogue label:last-of-type{flex:2.2;min-width:min(260px,100%)}
+.catalogue select{width:100%}
+#status{color:var(--mint);padding:14px 2px;min-height:47px}
+#status.error{color:#ffaf80}
+#title{font:600 21px monospace;color:#ffe0a4;width:244px;background:#28251f;border-color:#564935}
+#source,#count,details{color:var(--dim);font-size:13px}
+#source{max-width:40%;overflow-wrap:anywhere}
+#rack{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:5px;margin:20px 0}
+.strip{padding:9px 2px;background:#151b20;border-color:#303940;font:12px monospace;color:#b5c3cc}
+.strip.active{border-color:var(--mint);background:#203834;color:var(--mint)}
+.strip span{display:block;overflow-wrap:anywhere;height:34px;overflow:hidden;font:12px/16px 'Segoe UI'}
+.strip i{display:block;position:relative;margin:17px auto;width:34px;height:110px;background:linear-gradient(90deg,transparent 42%,#090c0f 42% 58%,transparent 58%),repeating-linear-gradient(#48535c 0 1px,transparent 1px 10%)}
+.strip i:after{content:"";position:absolute;left:3px;width:28px;height:17px;bottom:var(--pos,0%);transform:translateY(50%);border-radius:3px;background:linear-gradient(#697680,#404b54 44%,#fff 45% 55%,#313b43 56%,#566069);box-shadow:0 3px 5px #0009}
+.active i:after{background:linear-gradient(#95f6d6,#51c2a4 44%,#142820 45% 55%,#51c2a4 56%,#72debf)}
+.pad i{background:#39454e;border-radius:6px;height:35px;box-shadow:0 3px #0d1115}
+.pad i:after{height:4px;width:14px;left:10px;bottom:70%;background:#11181d}
+.active.pad i:after{background:var(--mint)}
+.strip em{display:block;margin-top:8px;font:11px monospace;color:#f9c37d}
+form{border-top:1px solid var(--edge)}
+form .row,.monitor,#shelf{margin-top:15px}
+strong{align-self:center}
+input[type=number]{width:95px}
+#raw{font-family:monospace}
+pre{color:var(--mint);height:76px;overflow:auto;margin-bottom:0;line-height:19px}
+details{padding:18px;line-height:1.6}summary{cursor:pointer}
+[hidden]{display:none!important}
+@media(max-width:1000px){#rack{grid-template-columns:repeat(8,1fr)}.strip i{height:60px}}
+@media(max-width:600px){#rack{grid-template-columns:repeat(4,1fr)}small{display:none}}
+@media(min-width:1001px){#rack.eight{grid-template-columns:repeat(8,minmax(0,1fr))}}
+#hint{margin:0 0 14px;color:var(--mint);font-size:13px}
+
+.preferences label{display:flex;align-items:center;gap:10px}
+@media(max-width:670px){header{gap:14px}.preferences{width:100%;justify-content:space-between}.preferences label{flex-wrap:wrap}}
+
+/* Hardware palettes share the panel geometry. */
+:root[data-theme=akai]{
+  color-scheme:light;
+  --case:#d4d4cc;--panel:#e5e4dd;--ink:#25292e;--dim:#464a50;--edge:#a2a39f;
+  --key:#f3f2eb;--key-shadow:#91928e;--field:#faf9f4;--strip:#d9d9d2;
+  --mint:#11576a;--accent:#ad2431;--on-accent:#fff;--active:#bcdad9;
+  --lcd:#a0d8df;--pixels:#103949;--rail:#898c8c;--warning:#941021;
+  --band:linear-gradient(90deg,#ad2431 0 14%,#43474c 14% 100%);
+}
+:root[data-theme=roland]{
+  --case:#171719;--panel:#2b2b2e;--ink:#fff8e8;--dim:#d4cdc0;--edge:#555456;
+  --key:#424144;--key-shadow:#121214;--field:#222124;--strip:#252427;
+  --mint:#ffbb66;--accent:#ff8b40;--on-accent:#27190d;--active:#503221;
+  --lcd:#281811;--pixels:#ffb061;--rail:#88817c;--warning:#ff9b94;
+  --band:linear-gradient(90deg,#e24a34 25%,#f18a32 25% 50%,#f2bd4b 50% 75%,#ede4cb 75%);
+}
+/* DW-8000: charcoal front panel, blue legends and smoked LED windows. */
+:root[data-theme=korg]{
+  --case:#141415;--panel:#303032;--ink:#f4f2ea;--dim:#c8c8c7;--edge:#565658;
+  --key:#242426;--key-shadow:#09090a;--field:#171719;--strip:#262628;
+  --mint:#87bfff;--accent:#2463ab;--on-accent:#fff;--active:#192534;
+  --lcd:#0a0b0a;--pixels:#b8e473;--rail:#929394;--warning:#ff8388;
+  --band:linear-gradient(90deg,#316dbb,#5085c6 26%,#414144 26%);
+}
+:root[data-theme=yamaha]{
+  --case:#201e21;--panel:#343036;--ink:#fcf6ec;--dim:#d9d1ca;--edge:#675e65;
+  --key:#4d464f;--key-shadow:#141215;--field:#262228;--strip:#2a262c;
+  --mint:#95e5cd;--accent:#ee90b4;--on-accent:#301021;--active:#513145;
+  --lcd:#bed18e;--pixels:#202f22;--rail:#897f87;--warning:#ffb4a8;
+  --band:linear-gradient(90deg,#74bea6 0 50%,#d16d9e 50%);
+}
+:root[data-theme]:not([data-theme=dark]){
+  body{color:var(--ink);background:var(--case)}
+  header{padding:17px 0 14px;border-bottom:4px solid transparent;border-image:var(--band) 1;margin-bottom:15px}
+  .brand{font-weight:800;letter-spacing:-1px}
+  .brand b{color:var(--accent)}
+  small,label{color:var(--dim);font-size:11px;font-weight:700;letter-spacing:.65px;text-transform:uppercase}
+  section{background:var(--panel);border-radius:5px;box-shadow:inset 0 1px #fff2,0 2px 2px #0002}
+  input,select,button{color:var(--ink);background:var(--field);border-color:var(--edge);border-radius:3px;letter-spacing:normal}
+  input,select{font-weight:500;text-transform:none}
+  input::placeholder{color:var(--dim)}
+  button{background:linear-gradient(#ffffff0b,#00000008),var(--key);box-shadow:0 2px var(--key-shadow),inset 0 1px #fff2}
+  button:hover{border-color:var(--mint)}
+  :focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+  button.primary,[aria-pressed=true]{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+  #status.error{color:var(--warning)}
+  #title,#log{background:linear-gradient(#0001,transparent 9px),var(--lcd);color:var(--pixels);border:4px solid #333638;border-radius:3px;box-shadow:0 1px #fff4,inset 0 1px 4px #0004;font-family:Consolas,monospace}
+  #log{padding:7px 12px;height:98px}
+  #title{letter-spacing:.5px;padding:7px 10px}
+  .strip{background:var(--strip);border-color:var(--edge);color:var(--ink);box-shadow:none;font-weight:700}
+  .strip:hover{border-color:var(--mint)}
+  .strip.active{background:var(--active);border-color:var(--accent);box-shadow:inset 0 3px var(--accent)}
+  .strip span{font-weight:600}
+  .strip em{color:var(--mint);font-weight:700}
+  .strip:not(.pad) i{background:linear-gradient(90deg,transparent 42%,#14161a 42% 58%,transparent 58%),repeating-linear-gradient(var(--rail) 0 1px,transparent 1px 10%)}
+  .strip:not(.pad) i:after{background:linear-gradient(#54565a,#2c2e32 44%,#faf8e6 44% 56%,#26272b 56%,#414349);box-shadow:0 2px 3px #0006}
+  .strip.active:not(.pad) i:after{background:linear-gradient(#fff3,#0001 43%,var(--on-accent) 43% 57%,#0003 57%,#0001),var(--accent)}
+  .pad.active i:after{background:var(--accent)}
+  #hint{font-weight:600}
+}
+:root[data-theme=akai] #s1k{background:#236072;color:white;border-color:#194757}
+:root[data-theme=akai] #bridge[aria-pressed=true]{background:#236072;border-color:#194757}
+@media(min-width:1001px) and (max-width:1180px){
+  .ports select{padding-inline:5px;font-size:13px}
+  .strip span{height:48px}
+}
+:root[data-theme=korg]:not([data-theme=dark]){
+  .brand{font-style:italic;color:#72aaf1;letter-spacing:-.6px}
+  .brand b,.brand small{color:var(--ink);font-style:normal}
+  #title,#slot,#selected{color:#ff6170;font-family:Consolas,monospace;text-shadow:0 0 6px #f516344d}
+  #slot{background:#0b0b0c;font-weight:700}
+  #log,.strip em{color:var(--pixels)}
+  #log{text-shadow:0 0 5px #ace25a40}
+  #bridge[aria-pressed=true]{background:#202022;color:var(--ink);border-color:#626265}
+  #bridge[aria-pressed=true]::first-letter{color:#ff5260}
+  .strip.active{border-color:#699ee4;box-shadow:inset 0 3px #558bd0}
+  .strip.active:not(.pad) i:after{background:linear-gradient(#484849,#121214 43%,#fffdf3 43% 57%,#09090a 57%,#303031);box-shadow:0 3px 5px #000a}
+  .pad i{border-radius:2px;background:linear-gradient(#333335,#181819);box-shadow:0 3px #09090a,inset 0 1px #ffffff26}
+  .pad.active i:after{background:#ff485b;box-shadow:0 0 6px #fc233988}
+}
+
+</style>
+<header><div class="brand"><b>╿╽╿</b> Control Freak <small>STUDIO EDITOR</small></div>
+<div class="row preferences">
+<label>Interface<select id="theme">
+<option value="auto">Auto by profile</option>
+<option value="akai">Classic S1000</option>
+<option value="roland">Roland</option>
+<option value="korg">Korg DW-8000</option>
+<option value="yamaha">Yamaha</option>
+<option value="dark">Studio dark</option>
+</select></label>
+<button id="connect">Connect MIDI</button>
+</div></header>
+<main>
+<section class="row ports">
+<label>Transfer format<select id="model"><option value="9">Studio (16 sliders)</option><option value="pair">Paired read (16 sliders)</option><option value="8">8-slider compatibility</option></select></label>
+<label>From Kenton<select id="input"></select></label>
+<label>To Kenton<select id="output"></select></label>
+<label>Thru destination<select id="dest"></select></label>
+<label>Thru channel<select id="thruChannel"><option value="0">As received</option></select></label>
+<button id="bridge" aria-pressed="false">● &nbsp; Thru off</button>
+</section>
+<section class="row catalogue">
+<strong>Profile library <small id="profileCount"></small></strong>
+<label>Manufacturer<select id="maker"></select></label>
+<label>Synth / profile<select id="profile"></select></label>
+<button id="loadBuiltIn">Load profile</button>
+<a style="color:inherit" href="https://kentonuk.com/support/control-freak-profiles/" target="_blank" rel="noopener noreferrer">Community profiles</a>
+</section>
+<div class="row toolbar">
+<button id="s1k">S1K Enhanced</button>
+<button id="fresh">＋ New</button><button id="browse">Open file</button><input hidden type="file" id="file" accept=".mid,.syx,.midi">
+<button id="library">Open folder</button><input hidden type="file" id="folder" webkitdirectory multiple>
+<button id="save">Save .syx</button><button id="mid">Save .mid</button>
+<span class="space"></span>
+<select hidden id="pair" aria-label="MIDI address pair"></select>
+<select id="slot" aria-label="Kenton program"><option value="">Slot…</option></select>
+<button id="read">Read Kenton</button><button id="send" class="primary">Write Kenton</button>
+</div>
+<p hidden id="pairHelp">Read-only. Choose two MIDI addresses to check all 16 controls. File slot sets the destination in an exported Studio file only.</p>
+<section hidden id="shelf"><div class="row"><input type="search" id="search" placeholder="Search instruments or profiles"><select id="list"></select><button id="load">Load profile</button><button id="closeShelf">Close</button></div></section>
+<div id="status" role="status">Ready offline. Choose a profile or connect a MIDI interface.</div>
+<section class="panel">
+<div class="row"><input aria-label="Program name" maxlength="16" id="title"><span id="source"></span><span class="space"></span>
+<div id="tabs"><button>Sliders</button><button>Button on</button><button>Button off</button></div></div>
+<div id="rack"></div>
+<div id="hint" hidden></div>
+<form id="edit">
+<div class="row"><strong id="selected"></strong><label>Control name<input id="label" maxlength="16"></label>
+<label>Minimum<input id="min" type="number" min="0" max="127"></label>
+<label>Maximum<input id="max" type="number" min="0" max="127"></label>
+<label id="modeWrap">Button mode<select id="mode"><option value="-1">Preserve</option><option value="0">On only</option><option value="1">On + off</option><option value="2">Toggle</option></select></label>
+<span class="space"></span><button type="button" id="undo">Undo</button></div>
+<div class="row"><label>Assignment<select id="kind"><option value="raw">Kenton bytes</option><option value="cc">Control change</option><option value="none">Unassigned</option></select></label>
+<label id="rawWrap">Command data · hex, up to 45 bytes<input spellcheck="false" id="raw"></label>
+<label>Channel<select id="channel"><option value="0">Program</option></select></label>
+<label>CC number<input type="number" id="cc" min="0" max="127"></label>
+<label>Value<input type="number" id="value" min="0" max="127" placeholder="Variable"></label>
+<span class="space"></span><button class="primary">Apply edits</button></div>
+</form>
+</section>
+<section class="monitor"><div class="row"><strong>MIDI monitor</strong><span id="count">0 messages</span><span class="space"></span><button id="clear">Clear</button></div><pre id="log">Waiting for input…</pre></section>
+<details><summary>Connecting your Studio &amp; editing profiles</summary>
+<p>Use Edge or Chrome and allow MIDI with SysEx. Connect Kenton OUT to the interface input and Kenton IN to its output. On the upgraded ROM, set Edit Global Data → Soft Thru to Off and press STORE. Keep the Thru route away from the Kenton input to avoid loops.</p>
+<p>Read and back up a slot before writing. Exit SYSX RX PROG MAP first, as it overrides the destination. Read back to verify. A new file defaults to slot 63 unless you select another slot.</p>
+<p>Choose a control, edit and apply. Blank CC value uses the variable value. Button mode belongs to Button on. Kenton bytes are internal commands, not literal MIDI. Use these only with known templates. The faders display incoming CC activity for the open profile. Program channel matches any channel.</p></details>
+</main>
+<script data-source="src/studio.js">
+'use strict'
+const Studio = (() => {
+  const header = id => [240,0,32,19,id]
+  const size = id => id===8?1600:id===9?3136:0
+  const matches = (b, prefix, i=0) => prefix.every((v,j)=>b[i+j]===v)
+  function slot(n,id=9) {
+    if (!Number.isInteger(n)||n<0||!size(id)||n>(id===8?127:63)) throw Error('Invalid program for this model.')
+    return n
+  }
+  const request = (n,id=9) => Uint8Array.of(...header(id),16,112,slot(n,id),247)
+  function decode(b) {
+    const id=b[4]
+    if (!size(id)||b.length!==size(id)*2+8 || !matches(b,[...header(id),112]) || b.at(-1)!==247)
+      throw Error('Expected one complete Control Freak program.')
+    const data=new Uint8Array(size(id))
+    for(let i=0;i<data.length;i++){
+      const lo=b[7+i*2], hi=b[8+i*2]
+      if(lo>15||hi>15) throw Error('Damaged program data.')
+      data[i]=lo|(hi<<4)
+    }
+    return {slot:slot(b[6],id),data}
+  }
+  function encode(data,n) {
+    const id=data.length===1600?8:9
+    if(!(data instanceof Uint8Array)||data.length!==size(id)) throw Error('Invalid profile size.')
+    const b=new Uint8Array(data.length*2+8)
+    b.set([...header(id),112,slot(n,id)])
+    data.forEach((v,i)=>{b[7+i*2]=v&15;b[8+i*2]=v>>4})
+    b[b.length-1]=247
+    return b
+  }
+  function open(b) {
+    if(b[0]===240) return decode(b)
+    // Standard MIDI event length 6279, plus the E4x file's four extra prefix bytes.
+    if(matches(b,[77,84,104,100])){
+      for(let i=22;i<=b.length-3208;i++){
+        if(b[i]!==240) continue
+        if(matches(b,[240,153,7,0,32,19,8,112],i))
+          return decode(Uint8Array.of(240,...b.subarray(i+3,i+3210)))
+        if(matches(b,[240,177,7,0,32,19,9,112],i))
+          return decode(Uint8Array.of(240,...b.subarray(i+3,i+6282)))
+        if(matches(b,[240,177,11,24,33,0,240,0,32,19,9,112],i))
+          return decode(b.subarray(i+6,i+6286))
+      }
+    }
+    throw Error('No Control Freak program found. Single controls and bulk dumps are unsupported.')
+  }
+  function midi(data,n){
+    return Uint8Array.of(77,84,104,100,0,0,0,6,0,0,0,1,1,224,
+      77,84,114,107,0,0,data.length===1600?12:24,143,0,240,data.length===1600?153:177,7,...encode(data,n).slice(1),0,255,47,0)
+  }
+  const record=(data,i)=>data.subarray(i*64,i*64+64)
+  const name=r=>Array.from(r.slice(0,16),v=>v>=32&&v<=126?String.fromCharCode(v):' ').join('').trimEnd()
+  function rename(r,s){
+    if(!/^[ -~]{0,16}$/.test(s)) throw Error('Use up to 16 printable ASCII characters.')
+    r.fill(32,0,16)
+    Array.from(s).forEach((c,i)=>r[i]=c.charCodeAt(0))
+  }
+  function assign(r,ch,cc,value=175){
+    if(!Number.isInteger(ch)||ch<0||ch>16||!Number.isInteger(cc)||cc<0||cc>127||!Number.isInteger(value)||(value!==175&&(value<0||value>127)))
+      throw Error('Check the channel and CC values.')
+    r.fill(255,19)
+    r.set(ch?[237+ch,176,cc,value]:[176,cc,value],19)
+  }
+  function mapping(r){
+    const ch=r[19]>=238&&r[19]<=253?r[19]-237:0
+    const i=ch?20:19
+    if(r[i]===176&&r[i+1]<128&&(r[i+2]<128||r[i+2]===175)&&r[i+3]===255)
+      return {ch,cc:r[i+1],value:r[i+2]}
+  }
+  function create(id=9){
+    const count=id===8?8:16
+    const d=new Uint8Array(size(id)).fill(255)
+    rename(d,'New program')
+    d.set([255,127,127],16)
+    for(let i=1;i<=3*count;i++){
+      const r=record(d,i)
+      r.set([0,127,0],16)
+      if(i<=count){rename(r,'Slider '+i);assign(r,0,i)}
+    }
+    return d
+  }
+  // S1K Enhanced with ENV2 ADSR. Use the Kenton program/global channel.
+  const s1kControls=[
+    [74,'Cutoff','Filter cutoff. Works on held notes.'],
+    [75,'ENV2 Depth','ENV2 to filter. 64 is zero. Lower values invert the sweep.'],
+    [76,'Keytrack','Filter key follow. 64 is neutral.'],
+    [107,'Filter Attack','ENV2 attack time'],
+    [108,'Filter Decay','ENV2 decay time'],
+    [109,'Filter Sustain','ENV2 sustain level'],
+    [110,'Filter Release','ENV2 release time'],
+    [102,'Amp Attack','ENV1 attack time'],
+    [103,'Amp Decay','ENV1 decay time'],
+    [104,'Amp Sustain','ENV1 sustain level'],
+    [105,'Amp Release','ENV1 release time. Set before note-on.'],
+    [91,'Out 8 Send','Set mono out OFF and out8 snd to 100 on the Akai.'],
+    [20,'Sample Start','Start offset for the next note. Virtual slices ignore it.'],
+    [7,'Volume','MIDI channel volume.'],
+    [1,'Mod Wheel','Modulation destination depends on the Akai program.'],
+    [5,'Glide Time','Portamento time when glide is on.']
+  ]
+  function profileTheme(data){
+    const label=name(data).trim().replace(/^[\s-]+/,'')
+    if(/^(akai\b|s(?:1k|1000)\b)/i.test(label)) return 'akai'
+    if(/^(roland\b|rlnd\b|(?:alpha )?juno|(?:jd|jx|jv|jp|sh|tr|mc|sc)[ -]?\d)/i.test(label)) return 'roland'
+    if(/^(korg\b|(?:dw|ex)[ -]?[68]000|wavestation|trinity|er-1\b)/i.test(label)) return 'korg'
+    if(/^(yamaha\b|ym\b|(?:tg|tx|dx|sy|cs|sw)[ -]?\d)/i.test(label)) return 'yamaha'
+    // B1 starts a SysEx command in Kenton control records.
+    const ids=new Set()
+    for(let i=1;i<data.length/64;i++){
+      const r=record(data,i)
+      if(r[19]===0xb1) ids.add(r[20])
+    }
+    const vendors={0x41:'roland',0x42:'korg',0x43:'yamaha',0x47:'akai'}
+    return ids.size===1?vendors[[...ids][0]]||'dark':'dark'
+  }
+  function s1k(){
+    const d=create()
+    rename(d,'S1K Enhanced')
+    s1kControls.forEach(([cc,label],i)=>{
+      const r=record(d,i+1)
+      rename(r,label)
+      assign(r,0,cc)
+    })
+    return d
+  }
+  // DW-8000 parameter numbers are decimal. B1, AF and AE are Kenton
+  // commands for start of SysEx, scaled slider value and end of SysEx.
+  const dwControls=[
+    [15,'Cutoff',63],[16,'Resonance'],[19,'Filter EG'],
+    [20,'VCF Attack'],[21,'VCF Decay'],[22,'VCF Break'],
+    [23,'VCF Slope'],[24,'VCF Sustain'],[25,'VCF Release'],
+    [27,'VCA Attack'],[28,'VCA Decay'],[31,'VCA Sustain'],[32,'VCA Release'],
+    [41,'Delay Time',7],[43,'Delay Feedback',15],[46,'Delay Level',15]
+  ]
+  function dw8000(channel=2){
+    if(!Number.isInteger(channel)||channel<1||channel>16) throw Error('Invalid Korg MIDI channel.')
+    const d=create()
+    rename(d,'DW8000 Play')
+    const prefix=[0xb1,0x42,0x30+channel-1,3,0x41]
+    dwControls.forEach(([parameter,label,max=31],i)=>{
+      const r=record(d,i+1)
+      rename(r,label)
+      r.set([0,max,0,...prefix,parameter,0xaf,0xae],16)
+    })
+    const waves=['Sawtooth','Pulse','Acoustic Piano','Electric Piano','Hard E Piano','Clavinet','Organ','Brass',
+      'Saxophone','Violin','Acoustic Guitar','Dist Guitar','Electric Bass','Digital Bass','Bell','Sine']
+    waves.forEach((label,i)=>{
+      const r=record(d,i+17)
+      rename(r,label)
+      r.set([255,i,0,...prefix,8,i,0xae],16)
+    })
+    return d
+  }
+  function dwMapping(r){
+    if(r[19]===0xb1&&r[20]===0x42&&(r[21]&240)===48&&r[22]===3&&r[23]===65&&r[26]===0xae&&r[27]===255)
+      return {channel:r[21]-47,parameter:r[24],value:r[25]}
+  }
+  // Two ID 08 program replies must agree on the complete header. Check every
+  // record against a separate single request before exposing the combined data.
+  function pairedRead(base){
+    slot(base,8)
+    if(base%2) throw Error('Start with an even MIDI address.')
+    const combined=new Uint8Array(3136)
+    let step=0
+    const control=()=>step===2?96:step-3
+    function next(){
+      if(step<2) return request(base+step,8)
+      if(step<51) return Uint8Array.of(...header(8),16,64,base,control(),247)
+      return null
+    }
+    function accept(b){
+      if(step>=51) throw Error('Read already finished.')
+      if(step<2){
+        const p=decode(b)
+        if(b[4]!==8||p.slot!==base+step) throw Error('Unexpected program reply.')
+        if(step===0) combined.set(record(p.data,0))
+        else if(!matches(p.data,record(combined,0)))
+          throw Error('Different headers at '+base+' and '+(base+1)+'. Read each address in 8-slider mode.')
+        for(let group=0;group<3;group++){
+          const start=64+group*512
+          combined.set(p.data.subarray(start,start+512),64+group*1024+step*512)
+        }
+      }else{
+        if(b.length!==137||!matches(b,[...header(8),64,base,control()])||b[136]!==247)
+          throw Error('Unexpected single-control reply.')
+        const expected=record(combined,step-2)
+        if(!expected.every((v,i)=>b[8+2*i]===(v&15)&&b[9+2*i]===(v>>4)))
+          throw Error('Mismatch at control '+control()+'. No profile loaded.')
+      }
+      step++
+      return step===51?combined:null
+    }
+    return {next,accept,get progress(){return step}}
+  }
+  function thruPort(port,channel,onSend){
+    // Track only notes and pedals forwarded by this bridge. A channel-wide
+    // panic would also silence notes from a sequencer sharing the output.
+    const held=new Map()
+    function release(){
+      for(const {off,count} of held.values()){
+        for(let i=0;i<count;i++) port.send(off)
+      }
+      held.clear()
+    }
+    function send(input){
+      const status=input[0],type=status&240
+      let b=input
+      if(channel&&status>=128&&status<240){
+        b=Uint8Array.from(input)
+        b[0]=type|(channel-1)
+      }
+      port.send(b)
+      const ch=b[0]&15
+      if(type===144||type===128){
+        const key=ch*128+b[1]
+        const count=(held.get(key)?.count||0)+(type===144&&b[2]>0?1:-1)
+        if(count>0) held.set(key,{off:Uint8Array.of(128|ch,b[1],0),count})
+        else held.delete(key)
+      }else if(type===176&&[64,66,69].includes(b[1])){
+        const key=2048+ch*128+b[1]
+        if(b[2]>=64) held.set(key,{off:Uint8Array.of(b[0],b[1],0),count:1})
+        else held.delete(key)
+      }else if(type===176&&[120,121,123].includes(b[1])){
+        for(const [key,{off}] of held){
+          if((off[0]&15)===ch&&((key>=2048)===(b[1]===121))) held.delete(key)
+        }
+      }
+      onSend?.(b)
+    }
+    return {send,release,name:port.name,setChannel(next){
+      if(next!==channel){release();channel=next}
+    }}
+  }
+  function route(b,output){
+    if(matches(b,header(8))||matches(b,header(9))) return 'studio'
+    if(output){output.send(b);return 'thru'}
+    return 'input'
+  }
+  return {request,decode,encode,open,midi,record,name,rename,assign,mapping,create,route,pairedRead,s1k,s1kControls,thruPort,profileTheme,dw8000,dwMapping}
+})()
+if(typeof module!=='undefined') module.exports=Studio
+
+
+</script><script>const kentonProfiles=[]</script><script data-source="src/app.js">
+'use strict'
+const $=id=>document.getElementById(id)
+const S=Studio, tabs=Array.from($('tabs').children)
+const paired=()=>$('model').value==='pair'
+const model=()=>paired()?9:Number($('model').value)
+const count=()=>data.length===1600?8:16
+let data=S.create(model()), origin='Local draft', original=63, saved=data.slice(), historyStack=[]
+let group=0, index=0, pending=false, files=[], levels=[]
+const rec=()=>S.record(data,1+group*count()+index)
+const hex=b=>Array.from(b,v=>v.toString(16).padStart(2,'0')).join(' ').toUpperCase()
+const dirty=()=>pending||data.some((v,i)=>v!==saved[i])
+const themeKey='control-freak.interface'
+const isS1K=()=>/^s(?:1k|1000) enhanced$/i.test(S.name(data).trim())
+function applyTheme(){
+  const mode=$('theme').value
+  document.documentElement.dataset.theme=mode==='auto'?S.profileTheme(data):mode
+}
+try{
+  const savedTheme=localStorage.getItem(themeKey)
+  if(Array.from($('theme').options).some(o=>o.value===savedTheme)) $('theme').value=savedTheme
+}catch{} // Storage may be restricted when opened from disk.
+$('theme').onchange=()=>{
+  applyTheme()
+  try{localStorage.setItem(themeKey,$('theme').value)}catch{}
+}
+function status(message,error=false){
+  $('status').textContent=message
+  $('status').classList.toggle('error',error)
+}
+function guard(fn){
+  return async (...args)=>{try{await fn(...args)}catch(e){status(e.message,true)}}
+}
+function slots(){
+  $('pair').hidden=$('pairHelp').hidden=!paired()
+  $('send').disabled=paired()
+  $('slot').options[0].text=paired()?'File slot…':'Slot…'
+  $('slot').options.length=1
+  for(let i=0;i<(model()===8?128:64);i++) $('slot').add(new Option((paired()?'File slot ':'Slot ')+i,i))
+}
+for(let i=0;i<128;i+=2) $('pair').add(new Option('Addresses '+i+' + '+(i+1),i))
+$('pair').value='2'
+slots()
+$('model').onchange=()=>{
+  slots();cancel();lastWrite=null
+  status(paired()?'Choose the address pair and click Read Kenton.':'Transfer format changed. Read a slot or choose New.')
+}
+for(let i=1;i<=16;i++) $('channel').add(new Option(i,i))
+for(let i=1;i<=16;i++) $('thruChannel').add(new Option('Channel '+i,i))
+function fields(){
+  const cc=$('kind').value==='cc'
+  for(const id of ['cc','channel','value']) $(id).parentElement.hidden=!cc
+  $('rawWrap').hidden=$('kind').value!=='raw'
+}
+function show(){
+  applyTheme()
+  pending=false
+  $('title').value=S.name(data)
+  $('source').textContent=origin+(dirty()?' • modified':'')
+  $('undo').disabled=!historyStack.length
+  tabs.forEach((t,i)=>t.setAttribute('aria-pressed',i===group))
+  $('rack').replaceChildren()
+  $('rack').classList.toggle('eight',count()===8)
+  $('source').textContent+=' · '+count()+' sliders'
+  for(let i=0;i<count();i++){
+    const r=S.record(data,1+count()*group+i), m=S.mapping(r)
+    const b=document.createElement('button')
+    b.className='strip'+(group?' pad':'')+(index===i?' active':'')
+    b.innerHTML=String(i+1).padStart(2,'0')+'<i></i><span></span><em></em>'
+    b.querySelector('span').textContent=S.name(r).trim()||'—'
+    const dw=S.dwMapping(r)
+    b.querySelector('em').textContent=m?(m.ch?'Ch '+m.ch+' · ':'')+'CC '+m.cc:r[19]===255?'—':'Custom'
+    if(dw) b.querySelector('em').textContent=dw.value===175?'0–'+r[17]:'Wave '+(dw.value+1)
+    b.onclick=()=>select(group,i)
+    $('rack').append(b)
+  }
+  paint()
+  const r=rec(), m=S.mapping(r)
+  const info=!group&&isS1K()&&S.s1kControls.find(([cc])=>cc===m?.cc)
+  $('hint').hidden=!info
+  $('hint').textContent=info?'CC '+info[0]+'  |  '+info[2]:''
+  const dw=S.dwMapping(r)
+  if(dw){
+    $('hint').hidden=false
+    $('hint').textContent='Korg SysEx · Channel '+dw.channel+' · '+(dw.parameter===8&&dw.value<16?'OSC 2 waveform '+(dw.value+1):'Parameter '+dw.parameter)+' · Thru channel does not change SysEx.'
+  }
+  $('selected').textContent=(group?tabs[group].textContent:'Slider')+' '+(index+1)
+  $('label').value=S.name(r)
+  for(const [id,k] of [['min',16],['max',17]]) $(id).value=r[k]<128?r[k]:''
+  $('modeWrap').hidden=group!==1
+  $('mode').value=r[18]<3?r[18]:-1
+  $('kind').value=m?'cc':r[19]===255?'none':'raw'
+  $('channel').value=m?.ch??0
+  $('cc').value=m?.cc??index+1
+  $('value').value=m?m.value===175?'':m.value:group===1?127:group===2?0:''
+  const end=r.indexOf(255,19)
+  $('raw').value=hex(r.slice(19,end<0?64:end))
+  fields()
+}
+function select(g,i){
+  if(pending&&!confirm('Discard unapplied edits to this control or program name?')) return
+  group=g;index=i;show()
+}
+tabs.forEach((t,i)=>t.onclick=()=>select(i,index))
+$('kind').onchange=fields
+$('title').oninput=$('edit').oninput=()=>{pending=true;status('Apply edits to update the profile.')}
+$('title').onkeydown=e=>{if(e.key==='Enter') $('edit').requestSubmit()}
+$('edit').onsubmit=guard(e=>{
+  e.preventDefault()
+  const copy=data.slice(),r=S.record(copy,1+group*count()+index)
+  if($('title').value!==S.name(data)) S.rename(copy,$('title').value)
+  if($('label').value!==S.name(r)) S.rename(r,$('label').value)
+  for(const [id,k] of [['min',16],['max',17]]) if($(id).value!=='') r[k]=Number($(id).value)
+  if(group===1&&+$('mode').value>=0) r[18]=+$('mode').value
+  const kind=$('kind').value, old=S.mapping(r)
+  if(kind==='cc'){
+    const ch=+$('channel').value, cc=$('cc').valueAsNumber, v=$('value').value===''?175:+$('value').value
+    if(old?.ch!==ch||old.cc!==cc||old.value!==v) S.assign(r,ch,cc,v)
+  }else if(kind==='none'){
+    if(r[19]!==255) r.fill(255,19)
+  }else{
+    const tokens=$('raw').value.trim().split(/\s+/)
+    if(tokens.length>45||tokens.some(x=>!(/^[0-9a-f]{2}$/i.test(x)))) throw Error('Enter 1–45 hex bytes separated by spaces.')
+    const bytes=tokens.map(x=>parseInt(x,16))
+    if(bytes.some((v,i)=>v!==r[19+i])||(bytes.length<45&&r[19+bytes.length]!==255)){
+      r.fill(255,19);r.set(bytes,19)
+    }
+  }
+  if(copy.some((v,i)=>v!==data[i])){
+    historyStack.push(data)
+    if(historyStack.length>100) historyStack.shift()
+    data=copy
+  }
+  show();status('Applied locally. Save a file or write to the Kenton when ready.')
+})
+$('undo').onclick=()=>{if(!pending||confirm('Discard unapplied edits and undo?')){data=historyStack.pop();show()}}
+function replace(p,label){
+  if(dirty()&&!confirm('Discard unsaved changes and load '+label+'?')) return
+  data=p.data;saved=data.slice();original=p.slot;origin=label
+  historyStack=[];levels=[];group=index=0
+  show();status(original===null?'Verified all 49 records from '+label+'. Choose a file slot before exporting.':'Loaded '+label+' - source slot '+original+'.')
+}
+$('fresh').onclick=()=>replace({data:S.create(model()),slot:63},'Local draft')
+$('s1k').onclick=()=>replace({data:S.s1k(),slot:0},'Akai ENV2 ADSR')
+const catalogue=[
+  {maker:'Akai',label:'S1000 - S1K Enhanced',create:S.s1k,slot:0},
+  {maker:'Korg',label:'DW-8000 - Performance (channel 2)',create:S.dw8000,slot:1},
+  ...kentonProfiles
+]
+const makers=[...new Set(catalogue.map(p=>p.maker))].sort((a,b)=>a.localeCompare(b,'en'))
+for(const maker of makers) $('maker').add(new Option(maker,maker))
+$('profileCount').textContent=catalogue.length+' profiles'
+function listProfiles(){
+  const select=$('profile')
+  select.replaceChildren()
+  const matches=catalogue.filter(p=>p.maker===$('maker').value)
+  matches.sort((a,b)=>a.label.localeCompare(b.label,'en',{numeric:true}))
+  for(const item of matches){
+    const option=new Option(item.label,catalogue.indexOf(item))
+    option.title=item.file||item.label
+    select.add(option)
+  }
+}
+$('maker').onchange=listProfiles
+$('maker').value='Akai'
+listProfiles()
+async function loadBuiltIn(item){
+  if(item.create) return {data:item.create(),slot:item.slot}
+  const compressed=Uint8Array.from(atob(item.bytes),c=>c.charCodeAt(0))
+  const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate'))
+  return S.open(new Uint8Array(await new Response(stream).arrayBuffer()))
+}
+$('loadBuiltIn').onclick=guard(async()=>{
+  const item=catalogue[Number($('profile').value)]
+  $('loadBuiltIn').disabled=true
+  try{
+    const profile=await loadBuiltIn(item)
+    if(item===catalogue[Number($('profile').value)]) replace(profile,item.maker+' / '+item.label)
+  }finally{$('loadBuiltIn').disabled=false}
+})
+async function openFile(f){if(f) replace(S.open(new Uint8Array(await f.arrayBuffer())),f.name)}
+$('browse').onclick=()=>$('file').click()
+$('file').onchange=guard(e=>{const f=e.target.files[0];e.target.value='';return openFile(f)})
+$('library').onclick=()=>$('folder').click()
+function filter(){
+  $('list').replaceChildren()
+  files.forEach((f,i)=>{
+    const path=f.webkitRelativePath
+    if(path.toLowerCase().includes($('search').value.toLowerCase())) $('list').add(new Option(path.split('/').slice(-3).join(' / '),i))
+  })
+  $('load').disabled=!$('list').length
+  status($('list').length+' matching MIDI or SysEx files. Choose one and click Load profile.')
+}
+$('folder').onchange=e=>{
+  files=Array.from(e.target.files).filter(f=>/\.(midi?|syx)$/i.test(f))
+  e.target.value='';$('shelf').hidden=false;$('search').value='';filter()
+}
+$('search').oninput=filter
+$('load').onclick=guard(()=>openFile(files[$('list').value]))
+$('closeShelf').onclick=()=>$('shelf').hidden=true
+function applied(){if(pending) throw Error('Apply your edits first.')}
+function chosen(){return $('slot').value===''?null:Number($('slot').value)}
+function save(mid){
+  applied()
+  const n=chosen()??original,a=document.createElement('a')
+  if(n===null) throw Error('Choose a destination slot for the exported Studio file.')
+  a.href=URL.createObjectURL(new Blob([(mid?S.midi:S.encode)(data,n)]))
+  a.download=(S.name(data).trim()||'Studio').replace(/[^\w -]/g,'_')+' - '+n+(mid?'.mid':'.syx')
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  saved=data.slice();show();status('Download requested for slot '+n+'.')
+}
+$('save').onclick=guard(()=>save(false))
+$('mid').onclick=guard(()=>save(true))
+window.onbeforeunload=e=>{if(dirty()){e.preventDefault();e.returnValue=true}}
+
+let lastWrite, access, input, thru, waiting, timer, busy=false, total=0, lines=[], frame=false
+function paint(){
+  if(!group) levels.forEach((v,i)=>$('rack').children[i].style.setProperty('--pos',v*100/127+'%'))
+  $('count').textContent=total+' messages'
+  $('log').textContent=lines.join('\n')||'Waiting for input…'
+  frame=false
+}
+function log(tag,b){
+  total++
+  lines.unshift(new Date().toLocaleTimeString()+'   '+tag.padEnd(9)+' '+hex(b.slice(0,22))+(b.length>22?' …  ('+b.length+' bytes)':''))
+  lines.length=Math.min(80,lines.length)
+  if(!frame){frame=true;requestAnimationFrame(paint)}
+}
+$('clear').onclick=()=>{lines=[];total=0;paint()}
+const thruChannel=()=>Number($('thruChannel').value)
+function showRoute(){
+  status('Thru active → '+thru.name+' · '+$('thruChannel').selectedOptions[0].text)
+}
+$('thruChannel').onchange=guard(()=>{
+  if(!thru) return
+  try{thru.setChannel(thruChannel());showRoute()}
+  catch(e){bridge(null);throw e}
+})
+function bridge(port){
+  const previous=thru
+  thru=port?S.thruPort(port,thruChannel(),b=>{
+    log(b[0]<240?'thru ch '+((b[0]&15)+1):'thru',b)
+  }):null
+  $('bridge').setAttribute('aria-pressed',!!port)
+  $('bridge').textContent=port?'●   Thru on':'●   Thru off'
+  try{previous?.release()}catch(e){status('Could not release held notes. '+e.message,true)}
+}
+let pairRead, pacing
+function cancel(){
+  clearTimeout(pacing);pairRead=null
+  $('pair').disabled=false
+  clearTimeout(timer);waiting=null
+}
+function requestPart(){
+  try{
+    const b=pairRead.next()
+    out('output').send(b)
+    log('request',b)
+    timer=setTimeout(()=>{cancel();status('Paired read timed out. No changes made.',true)},5000)
+    status('Reading addresses '+waiting+' + '+(waiting+1)+' · '+pairRead.progress+' of 51 replies checked')
+  }catch(e){cancel();status(e.message,true)}
+}
+function receive({data:b}){
+  let tag
+  try{tag=S.route(b,thru)}catch(e){bridge(null);status('Thru stopped. '+e.message,true);return}
+  if(tag!=='thru') log(tag,b)
+  if(pairRead&&tag==='studio'&&(b[5]===64||b[5]===112)){
+    clearTimeout(timer)
+    try{
+      const combined=pairRead.accept(b)
+      if(!combined){
+        pacing=setTimeout(requestPart,100)
+        return
+      }
+      const label='Kenton '+waiting+' + '+(waiting+1)
+      cancel()
+      replace({data:combined,slot:null},label)
+    }catch(e){cancel();throw e}
+    return
+  }
+  if(tag==='studio'&&b[5]===112){
+    const p=S.decode(b)
+    if(waiting!=null&&b[4]!==model()) return status('Waiting for the selected transfer format.',true)
+    if(waiting!=null&&waiting!==p.slot) return status('Received a different slot. Still waiting for '+waiting+'.',true)
+    const asked=waiting!=null
+    cancel()
+    if(asked&&lastWrite?.slot===p.slot&&lastWrite.data.length===p.data.length){
+      const differences=p.data.reduce((count,v,i)=>count+Number(v!==lastWrite.data[i]),0)
+      lastWrite=null
+      if(differences) return status('Verification failed for slot '+p.slot+'. '+differences+(differences===1?' byte differs.':' bytes differ.')+' Your local edits are intact. Read again to load the device copy.',true)
+      return status('Verified slot '+p.slot+'. All '+p.data.length+' bytes match the last write. Your local profile is unchanged.')
+    }
+    if(asked||confirm('Load incoming Kenton slot '+p.slot+'?')) replace(p,'Kenton '+p.slot)
+  }
+  if(b.length===8&&b[0]===240&&b[1]===66&&b[3]===3&&b[4]===65&&b[7]===247){
+    for(let i=0;i<count();i++){
+      const r=S.record(data,i+1),dw=S.dwMapping(r)
+      if(dw?.value===175&&dw.channel===b[2]-47&&dw.parameter===b[5]&&r[17]>r[16])
+        levels[i]=127*Math.max(0,Math.min(1,(b[6]-r[16])/(r[17]-r[16])))
+    }
+  }
+  if((b[0]&240)===176){
+    for(let i=0;i<count();i++){
+      const m=S.mapping(S.record(data,i+1))
+      if(m&&m.cc===b[1]&&(!m.ch||m.ch===(b[0]&15)+1)) levels[i]=b[2]
+    }
+  }
+}
+const out=id=>access?.outputs.get($(id).value)
+let thruEnabled=true
+function updateThru(){
+  const dest=out('dest')
+  if(!thruEnabled) return status('Thru is off.')
+  if(!input||!dest) return status('Thru waiting for a Kenton input and a destination.')
+  if(dest===out('output')) return status('Choose a different Thru destination to avoid feedback.',true)
+  bridge(dest)
+  showRoute()
+}
+function bind(){
+  if(input) input.onmidimessage=null
+  cancel();bridge(null);levels=[];showLevels()
+  lastWrite=null
+  input=access?.inputs.get($('input').value)
+  if(input) input.onmidimessage=guard(receive)
+  updateThru()
+}
+function showLevels(){
+  for(const b of $('rack').children) b.style.removeProperty('--pos')
+}
+function ports(){
+  for(const id of ['input','output','dest']){
+    const el=$(id),last=el.value
+    el.replaceChildren(new Option('Choose port…',''))
+    const map=id==='input'?access?.inputs:access?.outputs
+    if(map) for(const p of map.values()) if(p.state==='connected') el.add(new Option(p.name,p.id))
+    const preferred=id==='dest'?/^AMT8\s*-\s*out\s*:\s*1\b/i:/express\s*128\s*:\s*port\s*8\b/i
+    const matches=Array.from(el.options).filter(o=>preferred.test(o.text.trim()))
+    el.value=last||(matches.length===1?matches[0].value:'')
+    if(el.selectedIndex<0) el.selectedIndex=0
+    el.onchange=bind
+  }
+  bind()
+}
+const connectMidi=guard(async()=>{
+  if(!navigator.requestMIDIAccess) throw Error('Open in Chrome or Edge with Web MIDI support.')
+  const button=$('connect')
+  if(button.disabled) return
+  button.disabled=true
+  button.textContent='Connecting MIDI…'
+  try{
+    const next=await navigator.requestMIDIAccess({sysex:true})
+    if(access&&access!==next) access.onstatechange=null
+    access=next
+  }catch(e){
+    status(access?'MIDI refresh failed. '+e.message:'Offline. Click Connect MIDI and allow MIDI and SysEx access to retry.',true)
+    return
+  }finally{
+    button.disabled=false
+    button.textContent=access?'Refresh MIDI':'Connect MIDI'
+  }
+  access.onstatechange=e=>{
+    if(e.port.state==='disconnected'||!Array.from($(e.port.type).options).some(o=>o.value===e.port.id)) ports()
+  }
+  ports()
+})
+$('connect').onclick=connectMidi
+$('bridge').onclick=guard(()=>{
+  thruEnabled=!thru
+  if(thru) bridge(null)
+  updateThru()
+})
+function target(){
+  applied()
+  if(busy||waiting!=null) throw Error('Wait for the current transfer.')
+  if(!out('output')||(!paired()&&chosen()===null)) throw Error('Choose a Kenton output and a program slot.')
+  return paired()?Number($('pair').value):chosen()
+}
+$('read').onclick=guard(()=>{
+  const n=target()
+  if(!input) throw Error('Choose the input from your Kenton.')
+  if(paired()){
+    pairRead=S.pairedRead(n)
+    waiting=n
+    $('pair').disabled=true
+    return requestPart()
+  }
+  const b=S.request(n,model())
+  out('output').send(b);log('request',b)
+  waiting=n
+  timer=setTimeout(()=>{cancel();status('No reply. Check MIDI ports and SysEx access. For ID 08 try Paired read.',true)},9000)
+  status('Reading slot '+n+'…')
+})
+$('send').onclick=guard(()=>{
+  if(paired()) throw Error('Paired transfers are read-only.')
+  const n=target(),port=out('output')
+  if(count()!==(model()===8?8:16)) throw Error('Profile and transfer format have different slider counts. Write blocked.')
+  if(model()===8&&!confirm('On a Studio in 8-slider compatibility mode, writes can overwrite half a program. Even numbers target sliders 1-8, odd numbers target 9-16. Continue?')) return
+  if(!confirm('Overwrite Kenton program '+n+' via '+port.name+' with “'+S.name(data)+'”? Back up the slot first. Exit SYSX RX PROG MAP or it can redirect the write.')) return
+  const b=S.encode(data,n)
+  port.send(b);log('write',b);busy=true
+  lastWrite={slot:n,data:data.slice()}
+  status('Sending program '+n+'…')
+  setTimeout(()=>{busy=false;if(lastWrite) status('Write sent without acknowledgement. Read slot '+n+' back to verify.')},3000)
+})
+ports()
+show()
+connectMidi()
+
+
+
+
+
+
+</script></html>
+
