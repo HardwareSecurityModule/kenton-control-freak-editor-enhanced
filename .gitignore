@@ -8,3 +8,5 @@ hardware-readback/
 Kenton-*.syx
 *-reconstructed.syx
 .test-*.html
+
+/dist/

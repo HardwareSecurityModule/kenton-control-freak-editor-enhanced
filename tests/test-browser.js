@@ -139,10 +139,13 @@ document.body.id='PASS'
 })()
 
 `
-const file=path.resolve(__dirname,'..','.test-'+process.pid+'.html')
-const html=fs.readFileSync(path.join(__dirname,'..','KentonControlFreakEditor.html'),'utf8')
-  .replace('<script src="src/app.js">','<script>'+mockMidi+'</script><script src="src/app.js">')
-  .replace('</html>','<script>'+script+'</script></html>')
+const standalone=process.argv.includes('--standalone')
+const root=path.resolve(__dirname,'..',standalone?'dist':'.')
+const file=path.join(root,'.test-'+process.pid+'.html')
+const marker=standalone?'<script data-source="src/app.js">':'<script src="src/app.js">'
+const html=fs.readFileSync(path.join(root,'KentonControlFreakEditor.html'),'utf8')
+  .replace(marker,()=>'<script>'+mockMidi+'</script>'+marker)
+  .replace('</html>',()=>'<script>'+script+'</script></html>')
 fs.writeFileSync(file,html,{flag:'wx'})
 try {
   for(const mode of ['#auto','#retry']){
