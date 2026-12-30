@@ -1,0 +1,10 @@
+catalogue*.js
+local.html
+profiles/
+Kenton-SysEx*/
+*.zip
+manuals/
+hardware-readback/
+Kenton-*.syx
+*-reconstructed.syx
+.test-*.html
