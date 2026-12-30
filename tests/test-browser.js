@@ -143,18 +143,26 @@ document.body.id='PASS'
 const standalone=process.argv.includes('--standalone')
 const root=path.resolve(__dirname,'..',standalone?'dist':'.')
 const file=path.join(root,'.test-'+process.pid+'.html')
-const marker=standalone?'<script data-source="src/app.js">':'<script src="src/app.js">'
-const html=fs.readFileSync(path.join(root,'KentonControlFreakEditor.html'),'utf8')
+const marker='<script data-source="src/app.js">'
+const bundle=fs.readFileSync(path.join(root,'KentonControlFreakEditor.html'),'utf8')
+for(const folder of ['','assets/standalone']){
+  if(fs.readFileSync(path.resolve(__dirname,'..',folder,'KentonControlFreakEditor.html'),'utf8')!==bundle)
+    throw Error('Standalone copies differ. Run node scripts/build-standalone.js')
+}
+if(!bundle.includes(marker)||!bundle.includes('<style data-source="src/studio.css">'))
+  throw Error('Missing inline JavaScript or CSS')
+const html=bundle
   .replace(marker,()=>'<script>'+mockMidi+'</script>'+marker)
   .replace('</html>',()=>'<script>'+script+'</script></html>')
 fs.writeFileSync(file,html,{flag:'wx'})
 try {
   for(const mode of ['#auto','#retry']){
-  const result=spawnSync('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  const chrome=process.argv.includes('--chrome')
+  const result=spawnSync(chrome?'C:/Program Files/Google/Chrome/Application/chrome.exe':'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
     ['--headless','--disable-gpu','--no-first-run','--user-data-dir='+path.join(process.env.TEMP,'cf-test-'+process.pid+mode.slice(1)),'--virtual-time-budget=7500','--dump-dom',pathToFileURL(file).href+mode],
     {timeout:15000,encoding:'utf8'})
   if(!result.stdout?.includes('<body id="PASS">')) throw Error(result.stdout?.match(/<body[^>]*>/)?.[0]||result.error||result.stderr)
-  console.log('Edge UI and mock MIDI checks passed',mode)
+  console.log(chrome?'Chrome':'Edge','UI and mock MIDI checks passed',mode)
   }
 } finally {fs.unlinkSync(file)}
 

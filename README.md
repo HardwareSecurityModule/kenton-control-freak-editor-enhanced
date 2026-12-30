@@ -2,7 +2,7 @@
 
 A browser editor and MIDI Thru bridge for the 16-slider Kenton Control Freak Studio Edition. Edit programs offline, exchange SysEx with the hardware and route the controller to a synth or sampler.
 
-**[Standalone editor](assets/standalone/KentonControlFreakEditor.html)** / [GitHub Releases](https://github.com/HardwareSecurityModule/kenton-control-freak-editor-enhanced/releases)
+**[Standalone editor](KentonControlFreakEditor.html)** / [GitHub Releases](https://github.com/HardwareSecurityModule/kenton-control-freak-editor-enhanced/releases)
 
 ## Getting started
 
@@ -38,7 +38,7 @@ For the optional library builder, choose **Code > Download ZIP** and extract the
 
 ## Development
 
-The source launcher needs its adjacent src folder. Run `node scripts/build-standalone.js` to create the portable `dist/KentonControlFreakEditor.html`. Test the bundle with `node tests/test-browser.js --standalone` on Windows.
+Edit `src/editor.html.in`, the JavaScript and the CSS in `src/`. Run `node scripts/build-standalone.js` to regenerate the standalone HTML in the repository root, the original download location and `dist/`. Test the bundle with `node tests/test-browser.js --standalone` on Windows. Add `--chrome` to use Chrome instead of Edge.
 
 Adding a new release notes file such as `docs/releases/v1.0.1.md` in a commit on main triggers publication of that version through GitHub Actions.
 
@@ -50,8 +50,8 @@ The 8-slider compatibility format is separate from Studio format. Paired read is
 
 | Path | Contents |
 | --- | --- |
-| [KentonControlFreakEditor.html](KentonControlFreakEditor.html) | Source launcher (keep the src folder alongside it) |
-| [assets/standalone](assets/standalone) | Single-file editor download (v1.0.1) |
+| [KentonControlFreakEditor.html](KentonControlFreakEditor.html) | Standalone editor with styles and scripts included |
+| [assets/standalone](assets/standalone) | Identical copy for existing download links |
 | [assets/profiles](assets/profiles) | MIDI and SysEx programs grouped by manufacturer |
 | [docs](docs) | Control reference |
 | [scripts](scripts) | Standalone editor and local library builders |

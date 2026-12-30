@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control Freak · Studio editor</title>
+<link rel="stylesheet" href="src/studio.css">
+<header><div class="brand"><b>╿╽╿</b> Control Freak <small>STUDIO EDITOR</small></div>
+<div class="row preferences">
+<label>Interface<select id="theme">
+<option value="auto">Auto by profile</option>
+<option value="akai">Classic S1000</option>
+<option value="roland">Roland</option>
+<option value="korg">Korg DW-8000</option>
+<option value="yamaha">Yamaha</option>
+<option value="dark">Studio dark</option>
+</select></label>
+<button id="connect">Connect MIDI</button>
+</div></header>
+<main>
+<section class="row ports">
+<label>Transfer format<select id="model"><option value="9">Studio (16 sliders)</option><option value="pair">Paired read (16 sliders)</option><option value="8">8-slider compatibility</option></select></label>
+<label>From Kenton<select id="input"></select></label>
+<label>To Kenton<select id="output"></select></label>
+<label>Thru destination<select id="dest"></select></label>
+<label>Thru channel<select id="thruChannel"><option value="0">As received</option></select></label>
+<button id="bridge" aria-pressed="false">● &nbsp; Thru off</button>
+</section>
+<section class="row catalogue">
+<strong>Profile library <small id="profileCount"></small></strong>
+<label>Manufacturer<select id="maker"></select></label>
+<label>Synth / profile<select id="profile"></select></label>
+<button id="loadBuiltIn">Load profile</button>
+<a style="color:inherit" href="https://kentonuk.com/support/control-freak-profiles/" target="_blank" rel="noopener noreferrer">Community profiles</a>
+</section>
+<div class="row toolbar">
+<button id="s1k">S1K Enhanced</button>
+<button id="fresh">＋ New</button><button id="browse">Open file</button><input hidden type="file" id="file" accept=".mid,.syx,.midi">
+<button id="library">Open folder</button><input hidden type="file" id="folder" webkitdirectory multiple>
+<button id="save">Save .syx</button><button id="mid">Save .mid</button>
+<span class="space"></span>
+<select hidden id="pair" aria-label="MIDI address pair"></select>
+<select id="slot" aria-label="Kenton program"><option value="">Slot…</option></select>
+<button id="read">Read Kenton</button><button id="send" class="primary">Write Kenton</button>
+</div>
+<p hidden id="pairHelp">Read-only. Choose two MIDI addresses to check all 16 controls. File slot sets the destination in an exported Studio file only.</p>
+<section hidden id="shelf"><div class="row"><input type="search" id="search" placeholder="Search instruments or profiles"><select id="list"></select><button id="load">Load profile</button><button id="closeShelf">Close</button></div></section>
+<div id="status" role="status">Ready offline. Choose a profile or connect a MIDI interface.</div>
+<section class="panel">
+<div class="row"><input aria-label="Program name" maxlength="16" id="title"><span id="source"></span><span class="space"></span>
+<div id="tabs"><button>Sliders</button><button>Button on</button><button>Button off</button></div></div>
+<div id="rack"></div>
+<div id="hint" hidden></div>
+<form id="edit">
+<div class="row"><strong id="selected"></strong><label>Control name<input id="label" maxlength="16"></label>
+<label>Minimum<input id="min" type="number" min="0" max="127"></label>
+<label>Maximum<input id="max" type="number" min="0" max="127"></label>
+<label id="modeWrap">Button mode<select id="mode"><option value="-1">Preserve</option><option value="0">On only</option><option value="1">On + off</option><option value="2">Toggle</option></select></label>
+<span class="space"></span><button type="button" id="undo">Undo</button></div>
+<div class="row"><label>Assignment<select id="kind"><option value="raw">Kenton bytes</option><option value="cc">Control change</option><option value="none">Unassigned</option></select></label>
+<label id="rawWrap">Command data · hex, up to 45 bytes<input spellcheck="false" id="raw"></label>
+<label>Channel<select id="channel"><option value="0">Program</option></select></label>
+<label>CC number<input type="number" id="cc" min="0" max="127"></label>
+<label>Value<input type="number" id="value" min="0" max="127" placeholder="Variable"></label>
+<span class="space"></span><button class="primary">Apply edits</button></div>
+</form>
+</section>
+<section class="monitor"><div class="row"><strong>MIDI monitor</strong><span id="count">0 messages</span><span class="space"></span><button id="clear">Clear</button></div><pre id="log">Waiting for input…</pre></section>
+<details><summary>Connecting your Studio &amp; editing profiles</summary>
+<p>Use Edge or Chrome and allow MIDI with SysEx. Connect Kenton OUT to the interface input and Kenton IN to its output. On the upgraded ROM, set Edit Global Data → Soft Thru to Off and press STORE. Keep the Thru route away from the Kenton input to avoid loops.</p>
+<p>Read and back up a slot before writing. Exit SYSX RX PROG MAP first, as it overrides the destination. Read back to verify. A new file defaults to slot 63 unless you select another slot.</p>
+<p>Choose a control, edit and apply. Blank CC value uses the variable value. Button mode belongs to Button on. Kenton bytes are internal commands, not literal MIDI. Use these only with known templates. The faders display incoming CC activity for the open profile. Program channel matches any channel.</p></details>
+</main>
+<script src="src/studio.js"></script><script>const kentonProfiles=[]</script><script src="src/app.js"></script></html>
+
